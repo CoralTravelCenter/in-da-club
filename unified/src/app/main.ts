@@ -1,6 +1,7 @@
 import {localStorage as reactiveLocalStorage} from 'reactive-localstorage';
 import {renderProspectBenefits} from '@/benefits/prospect';
 import {renderMemberBenefits} from '@/benefits/member';
+import {requestCardActivation} from '@/card-activation/card-activation';
 import {createMainBlockShowTracker} from '@/analytics/main-block-show';
 import {requestBonusProfileStrict} from '@/customer/bonus-profile';
 import {getCachedCustomerContext} from '@/customer/customer-context';
@@ -14,6 +15,20 @@ import '@/styles/app.scss';
 const ROOT_SELECTOR = import.meta.env.DEV
     ? '#monkey-app'
     : '[data-bez-kart-root]';
+
+document.addEventListener('click', (event) => {
+    if (window.location.pathname !== '/' || !(event.target instanceof Element)) return;
+
+    const link = event.target.closest('a');
+    if (!(link instanceof HTMLAnchorElement)) return;
+    if (link.id !== 'kotofey-link') {
+        if (link.origin !== window.location.origin || link.pathname !== '/') return;
+        if (new URLSearchParams(link.search).get('openCoralBonus') !== '1') return;
+    }
+
+    event.preventDefault();
+    void requestCardActivation();
+});
 
 mountWhenAvailable({
     selector: ROOT_SELECTOR,
